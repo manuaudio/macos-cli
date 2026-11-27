@@ -239,6 +239,10 @@ with `brew upgrade macos-cli`.
 
 ## Staging a release
 
+A public Release is cut by the factory's `bin/tool-release macos-cli <version>` (`--check` first): it
+runs the staging below, notarizes, publishes the Release and the Homebrew formula, and proves the
+install the way a stranger does.
+
 ```bash
 ./scripts/stage-release.sh            # Developer ID
 ./scripts/stage-release.sh --allow-dirty

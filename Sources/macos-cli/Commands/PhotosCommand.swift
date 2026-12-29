@@ -109,22 +109,31 @@ struct PhotosCommand: ParsableCommand {
         static let configuration = CommandConfiguration(commandName: "export", abstract: "Export photo(s) to a directory")
 
         @Option(name: .long, help: "Photo filename or title to find (partial match)")
-        var name: String
+        var name: String?
+
+        @Option(name: .long, help: "Photo id, exactly as `photos recent --json` lists it (one item, never a lookalike)")
+        var id: String?
 
         @Option(name: .long, help: "Destination directory path (default: ~/Desktop)") var to: String = "~/Desktop"
         @Option(name: .long, help: "Max photos to export (default: 1)") var limit: Int = 1
         @Flag(name: .long, help: "Output JSON") var json = false
 
+        func validate() throws {
+            if (name == nil) == (id == nil) {
+                throw ValidationError("Give --name or --id, one of them.")
+            }
+        }
+
         func run() throws {
             try Auth.check("photos.read")
-            let escapedName = jxaEscape(name)
             let destDir = (to as NSString).expandingTildeInPath
             let escapedDir = jxaEscape(destDir)
+            let match = id.map { "item.id() === '\(jxaEscape($0))'" }
+                ?? "(item.filename() || '').toLowerCase().includes('\(jxaEscape(name ?? ""))'.toLowerCase())"
             let script = """
             const Photos = Application('Photos');
-            const q = '\(escapedName)'.toLowerCase();
             const matches = Photos.mediaItems().filter(item => {
-                try { return (item.filename() || '').toLowerCase().includes(q); }
+                try { return \(match); }
                 catch(e) { return false; }
             }).slice(0, \(limit));
             if (matches.length === 0) { JSON.stringify({exported: 0, to: '\(escapedDir)'}); }
@@ -145,7 +154,7 @@ struct PhotosCommand: ParsableCommand {
             let exported = result["exported"] as? Int ?? 0
             let toPath   = result["to"] as? String ?? destDir
             if exported == 0 {
-                throw CLIFailure.notFound("No photos found matching '\(name)'")
+                throw CLIFailure.notFound("No photos found matching '\(id ?? name ?? "")'")
             }
             if json {
                 printJSON(result)

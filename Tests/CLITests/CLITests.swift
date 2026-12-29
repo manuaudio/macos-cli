@@ -288,6 +288,16 @@ final class CLITests: XCTestCase {
         XCTAssertNotNil(result.json?["hint"], "a denial says how to allow it")
     }
 
+    /// `photos export --id` names one item exactly (the factory's media-router exports by id, never by a filename
+    /// another photo may share); it reaches the capability check like `--name` does, and one of the two is required.
+    func testPhotosExportById() throws {
+        try writePolicy(["photos.read": false])
+        let byId = try run(["photos", "export", "--id", "ABCD-1234/L0/001", "--to", home.path, "--json"])
+        assertEnvelope(byId, code: "capability_denied", status: 4)
+        let neither = try run(["photos", "export", "--to", home.path, "--json"])
+        assertEnvelope(neither, code: "usage", status: 64)
+    }
+
     func testDeniedCapabilityIsOneLineWithoutFlag() throws {
         try writePolicy(["calendar.read": false])
         let result = try run(["calendar", "events"])

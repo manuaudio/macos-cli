@@ -266,7 +266,7 @@ struct PhotosCommand: ParsableCommand {
     // MARK: - Recent
 
     struct Recent: ParsableCommand {
-        static let configuration = CommandConfiguration(abstract: "List recently added photos")
+        static let configuration = CommandConfiguration(abstract: "List recently added photos (JSON: id, name, description, keywords, location [lat, lon])")
 
         @Option(name: .long, help: "Number of recent items (default: 10)") var limit: Int = 10
         @Flag(name: .long, help: "Output JSON") var json = false
@@ -278,8 +278,14 @@ struct PhotosCommand: ParsableCommand {
             const items = Photos.mediaItems().slice(-\(limit)).reverse();
             const out = items.map(item => {
                 try {
+                    const loc = item.location();
                     return {
+                        id: item.id(),
                         filename: item.filename(),
+                        name: item.name() || '',
+                        description: item.description() || '',
+                        keywords: item.keywords() || [],
+                        location: loc && loc[0] !== null && loc[0] !== undefined ? loc : null,
                         date: item.date() ? item.date().toISOString().split('T')[0] : '',
                         width: item.width ? item.width() : 0,
                         height: item.height ? item.height() : 0

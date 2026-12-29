@@ -150,7 +150,7 @@ These change nothing on the Mac. Saving a screenshot or an export to a path you 
 - `macos pdf info`: Get PDF metadata. Flags: `--path` `--json`.
 - `macos pdf text`: Extract text from a PDF. Flags: `--path` `--page` `--json`.
 - `macos photos albums`: List all photo albums. Flags: `--json`.
-- `macos photos export`: Export photo(s) to a directory. Flags: `--name` `--to` `--limit` `--json`.
+- `macos photos export`: Export photo(s) to a directory. Flags: `--name` `--id` `--to` `--limit` `--json`.
 - `macos photos recent`: List recently added photos. Flags: `--limit` `--json`.
 - `macos photos search`: Search photos by keyword. Flags: `--limit` `--json`.
 - `macos process find`: Find processes by name. Flags: `--json`.
